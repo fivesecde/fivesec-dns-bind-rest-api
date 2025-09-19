@@ -1,0 +1,10 @@
+$TTL 60
+@   IN  SOA ns1.home.lab. admin.home.lab. (
+    2025091901 ; Serial
+    120        ; Refresh
+    30         ; Retry
+    1209600    ; Expire
+    60 )       ; Negative Cache TTL
+
+@   IN  NS  ns1.home.lab.
+ns1 IN  A   192.168.0.172

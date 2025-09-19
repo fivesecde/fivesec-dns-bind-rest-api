@@ -1,0 +1,6 @@
+zone "home.lab" {
+    type master;
+    file "/var/lib/bind/zones/db.home.lab";
+    allow-update { key ddns-key; };
+    journal "/var/lib/bind/zones/db.home.lab.jnl";
+};
