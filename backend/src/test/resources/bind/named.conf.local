@@ -1,0 +1,13 @@
+zone "home.lab" {
+    type master;
+    file "/var/lib/bind/zones/db.home.lab";
+    allow-update { key ddns-key; };
+};
+
+zone "0.168.192.in-addr.arpa" {
+    type master;
+    file "/var/lib/bind/zones/db.192.168.0.zone";
+    update-policy {
+        grant ddns-key zonesub ANY;
+    };
+};
