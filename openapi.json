@@ -1,0 +1,767 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FIVESEC BIND DNS API",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "paths": {
+    "/api/v1/dns/{id}": {
+      "get": {
+        "tags": [
+          "DNS"
+        ],
+        "summary": "Get a DNS record",
+        "operationId": "getRecord",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Record returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter of request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "DNS"
+        ],
+        "summary": "Update a DNS record",
+        "operationId": "updateRecord",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AAAADnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ADnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CNameDnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MXDnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NSDnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PTRDnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SRVDnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TXTDnsRecordRequest"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Record updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter of request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          },
+          "417": {
+            "description": "Error during dns update operation against bind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "DNS"
+        ],
+        "summary": "Delete a DNS record",
+        "operationId": "deleteRecord",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Record deleted"
+          },
+          "400": {
+            "description": "Invalid parameter of request"
+          },
+          "404": {
+            "description": "Record not-found"
+          },
+          "417": {
+            "description": "Error during dns update operation against bind"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api/v1/dns": {
+      "post": {
+        "tags": [
+          "DNS"
+        ],
+        "summary": "Create a new DNS record",
+        "operationId": "createRecord",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AAAADnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ADnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CNameDnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MXDnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NSDnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PTRDnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SRVDnsRecordRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TXTDnsRecordRequest"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Record created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter of request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          },
+          "417": {
+            "description": "Error during dns update operation against bind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsRecordDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessageDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AAAADnsRecordRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DnsRecordRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "required": [
+          "content",
+          "name",
+          "ttl",
+          "type",
+          "zone"
+        ]
+      },
+      "ADnsRecordRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DnsRecordRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "required": [
+          "content",
+          "name",
+          "ttl",
+          "type",
+          "zone"
+        ]
+      },
+      "CNameDnsRecordRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DnsRecordRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "required": [
+          "content",
+          "name",
+          "ttl",
+          "type",
+          "zone"
+        ]
+      },
+      "DnsRecordRequest": {
+        "type": "object",
+        "discriminator": {
+          "propertyName": "type"
+        },
+        "properties": {
+          "ttl": {
+            "type": "integer",
+            "format": "int64",
+            "maximum": 2147483647,
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "ttl",
+          "type"
+        ]
+      },
+      "MXDnsRecordRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DnsRecordRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "priority": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 65535,
+                "minimum": 0
+              },
+              "content": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "required": [
+          "content",
+          "name",
+          "priority",
+          "ttl",
+          "type",
+          "zone"
+        ]
+      },
+      "NSDnsRecordRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DnsRecordRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "required": [
+          "content",
+          "name",
+          "ttl",
+          "type",
+          "zone"
+        ]
+      },
+      "PTRDnsRecordRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DnsRecordRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "required": [
+          "content",
+          "name",
+          "ttl",
+          "type",
+          "zone"
+        ]
+      },
+      "SRVDnsRecordRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DnsRecordRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "priority": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 65535,
+                "minimum": 0
+              },
+              "weight": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 65535,
+                "minimum": 0
+              },
+              "port": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 65535,
+                "minimum": 1
+              },
+              "target": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "required": [
+          "name",
+          "port",
+          "priority",
+          "target",
+          "ttl",
+          "type",
+          "weight",
+          "zone"
+        ]
+      },
+      "TXTDnsRecordRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DnsRecordRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "required": [
+          "content",
+          "name",
+          "ttl",
+          "type",
+          "zone"
+        ]
+      },
+      "DnsRecordDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "lastUpdatedBy": {
+            "type": "string"
+          },
+          "lastUpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zone": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "A",
+              "AAAA",
+              "CNAME",
+              "TXT",
+              "MX",
+              "NS",
+              "PTR",
+              "SRV"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "ttl": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weight": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "createdAt",
+          "createdBy",
+          "id",
+          "lastUpdatedAt",
+          "lastUpdatedBy",
+          "name",
+          "status",
+          "ttl",
+          "type",
+          "zone"
+        ]
+      },
+      "ErrorDetailDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ErrorMessageDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "100 CONTINUE",
+              "101 SWITCHING_PROTOCOLS",
+              "102 PROCESSING",
+              "103 EARLY_HINTS",
+              "103 CHECKPOINT",
+              "200 OK",
+              "201 CREATED",
+              "202 ACCEPTED",
+              "203 NON_AUTHORITATIVE_INFORMATION",
+              "204 NO_CONTENT",
+              "205 RESET_CONTENT",
+              "206 PARTIAL_CONTENT",
+              "207 MULTI_STATUS",
+              "208 ALREADY_REPORTED",
+              "226 IM_USED",
+              "300 MULTIPLE_CHOICES",
+              "301 MOVED_PERMANENTLY",
+              "302 FOUND",
+              "302 MOVED_TEMPORARILY",
+              "303 SEE_OTHER",
+              "304 NOT_MODIFIED",
+              "305 USE_PROXY",
+              "307 TEMPORARY_REDIRECT",
+              "308 PERMANENT_REDIRECT",
+              "400 BAD_REQUEST",
+              "401 UNAUTHORIZED",
+              "402 PAYMENT_REQUIRED",
+              "403 FORBIDDEN",
+              "404 NOT_FOUND",
+              "405 METHOD_NOT_ALLOWED",
+              "406 NOT_ACCEPTABLE",
+              "407 PROXY_AUTHENTICATION_REQUIRED",
+              "408 REQUEST_TIMEOUT",
+              "409 CONFLICT",
+              "410 GONE",
+              "411 LENGTH_REQUIRED",
+              "412 PRECONDITION_FAILED",
+              "413 PAYLOAD_TOO_LARGE",
+              "413 REQUEST_ENTITY_TOO_LARGE",
+              "414 URI_TOO_LONG",
+              "414 REQUEST_URI_TOO_LONG",
+              "415 UNSUPPORTED_MEDIA_TYPE",
+              "416 REQUESTED_RANGE_NOT_SATISFIABLE",
+              "417 EXPECTATION_FAILED",
+              "418 I_AM_A_TEAPOT",
+              "419 INSUFFICIENT_SPACE_ON_RESOURCE",
+              "420 METHOD_FAILURE",
+              "421 DESTINATION_LOCKED",
+              "422 UNPROCESSABLE_ENTITY",
+              "423 LOCKED",
+              "424 FAILED_DEPENDENCY",
+              "425 TOO_EARLY",
+              "426 UPGRADE_REQUIRED",
+              "428 PRECONDITION_REQUIRED",
+              "429 TOO_MANY_REQUESTS",
+              "431 REQUEST_HEADER_FIELDS_TOO_LARGE",
+              "451 UNAVAILABLE_FOR_LEGAL_REASONS",
+              "500 INTERNAL_SERVER_ERROR",
+              "501 NOT_IMPLEMENTED",
+              "502 BAD_GATEWAY",
+              "503 SERVICE_UNAVAILABLE",
+              "504 GATEWAY_TIMEOUT",
+              "505 HTTP_VERSION_NOT_SUPPORTED",
+              "506 VARIANT_ALSO_NEGOTIATES",
+              "507 INSUFFICIENT_STORAGE",
+              "508 LOOP_DETECTED",
+              "509 BANDWIDTH_LIMIT_EXCEEDED",
+              "510 NOT_EXTENDED",
+              "511 NETWORK_AUTHENTICATION_REQUIRED"
+            ]
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetailDto"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "errors",
+          "status",
+          "timestamp"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "x-api-key": {
+        "type": "apiKey",
+        "name": "x-api-key",
+        "scheme": "apikey"
+      }
+    }
+  },
+  "x-gateway": {
+    "mountpoint": "fvsc"
+  }
+}

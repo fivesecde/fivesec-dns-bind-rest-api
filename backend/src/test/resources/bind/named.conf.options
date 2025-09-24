@@ -1,0 +1,12 @@
+options {
+    directory "/var/cache/bind";
+    recursion yes;
+    allow-query { any; };
+    dnssec-validation no;
+    max-journal-size 100M;
+
+    forwarders {
+        1.1.1.1;
+        9.9.9.9;
+    };
+};

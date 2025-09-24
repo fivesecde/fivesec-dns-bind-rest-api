@@ -1,93 +1,292 @@
-# fvsc-dns
+# Fivesec Bind DNS REST API
 
+> RESTful management API for [BIND](https://www.isc.org/bind/) DNS records – forward and reverse lookup zones made simple.  
+> Built for modern infrastructure automation with a security-first approach.
 
+## Content
 
-## Getting started
+- [Features](#features)
+- [Quick Start](#quick-start)
+- [Prerequisites](#prerequisites)
+- [Docker](#run-with-docker)
+- [API Overview](#api-overview)
+- [Config](#fvsc-dns-config)
+- [Authentication](#authentication)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
+- [Fivesec](#about-fivesec)
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Features
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- Manage **DNS records** over REST
+- Supports forward **and** reverse lookup zones
+- Current record types:
+    - `A`
+    - `AAAA`
+    - `NS`
+    - `MX`
+    - `CNAME`
+    - `SRV`
+    - `TXT`
+    - `PTR`
+- Authentication with API Key (OAuth support planned)
+- Ready for automation and CI/CD integration
+- Built-in validation for record data
 
-## Add your files
+More record types coming in future releases.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Running BIND server with DDNS + TSIG enabled
+- Java 21+
+- Postgres Database
+- Docker (optional, for containerized usage)
+
+### Example bind config
+
+Docker Compose config. You can find the bind configuration which is mounted inside ./backend/bind
+
+```yaml
+services:
+  postgres:
+    image: 'postgres:17.5-alpine'
+    environment:
+      - 'POSTGRES_DB=fvsc_dns'
+      - 'POSTGRES_PASSWORD=secret'
+      - 'POSTGRES_USER=myuser'
+    ports:
+      - '9555:5432'
+
+  bind:
+    image: ubuntu/bind9:latest
+    container_name: bind
+    ports:
+      - "5553:53/udp"
+      - "5553:53/tcp"
+    volumes:
+      - ./bind/named.conf:/etc/bind/named.conf
+      - ./bind/named.conf.local:/etc/bind/named.conf.local
+      - ./bind/named.conf.options:/etc/bind/named.conf.options
+      - ./bind/zones:/var/lib/bind/zones
+      - ./bind/ddns.key:/etc/bind/keys/ddns.key:ro
+    restart: unless-stopped
+    user: "100:101"
+```
+
+### Run with Docker
+
+Build docker image:
+
+```bash
+# Run inside the ./backend folder
+docker build -t fivesec-dns-api .
+```
+
+Running the image:
+```bash
+docker run -d \
+  -p 8080:8080 \
+  -e API_KEY=your-secret-key \
+  \
+  # Database
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql:// localhost:5432/fvsc_dns \
+  -e SPRING_DATASOURCE_USERNAME=myuser \
+  -e SPRING_DATASOURCE_PASSWORD=secret \
+  \
+  # FVSC DNS Config
+  -e FVSC_DNS_DNS_SERVER_ADDRESS=127.0.0.1 \
+  -e FVSC_DNS_PORT=53 \
+  -e FVSC_DNS_DNS_KEY=XsZV872j4qJ7O8b8jcpMurk28dvonheNvij1HoIdlp4= \
+  -e FVSC_DNS_DNS_KEY_NAME=ddns-key \
+  -e FVSC_DNS_AUTHENTICATION_STRATEGY=api-key \
+  -e FVSC_DNS_API_KEY=your-secret-key \
+  \
+  fivesec/fivesec-dns-api:latest
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/cloud-core2/fvsc-dns.git
-git branch -M main
-git push -uf origin main
+
+## Docker Basics
+```bash
+-d
+```
+Run the container in **detached mode** (in the background).
+
+```bash
+-p 8080:8080
+```
+Map **container port 8080** → **host port 8080**, so you can reach the API at `http://localhost:8080`.
+
+---
+
+## Application Security
+```bash
+-e API_KEY=your-secret-key
+```
+- Secret key for **API authentication**.
+- Checked by your application when clients call the API.
+- See API Document for further information
+---
+
+## Database Config (PostgreSQL)
+```bash
+-e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/fvsc_dns
+-e SPRING_DATASOURCE_USERNAME=myuser
+-e SPRING_DATASOURCE_PASSWORD=secret
+```
+- **`SPRING_DATASOURCE_URL`** → JDBC connection string for PostgreSQL.  
+  ⚠️ `localhost` inside Docker refers to the container itself, not your host.
+    - Use `host.docker.internal` (Mac/Win) or host IP (Linux) if Postgres runs on the host.
+- **`SPRING_DATASOURCE_USERNAME`** → Database username.
+- **`SPRING_DATASOURCE_PASSWORD`** → Database password.
+
+---
+
+##  FVSC DNS Config
+Custom application properties (`FVSC_DNS_*`) for DNS integration.
+
+```bash
+-e FVSC_DNS_DNS_SERVER_ADDRESS=127.0.0.1
+```
+- IP address of the **DNS server** (BIND).
+- `127.0.0.1` → Assumes DNS runs in the same container (usually not the case).
+
+```bash
+-e FVSC_DNS_PORT=53
+```
+- Port for DNS server (default **53**).
+
+```bash
+-e FVSC_DNS_DNS_KEY=XsZV872j4qJ7O8b8jcpMurk28dvonheNvij1HoIdlp4=
+-e FVSC_DNS_DNS_KEY_NAME=ddns-key
+```
+- **TSIG authentication** for secure DNS updates.
+    - `DNS_KEY` → Shared secret (base64 encoded).
+    - `DNS_KEY_NAME` → Identifier for the TSIG key (configured in DNS server).
+
+```bash
+-e FVSC_DNS_AUTHENTICATION_STRATEGY=api-key
+-e FVSC_DNS_API_KEY=your-secret-key
+```
+- Defines **how the API authenticates requests**.
+    - `AUTHENTICATION_STRATEGY=api-key` → Requires clients to send an API key.
+    - `API_KEY` → The actual secret clients must provide.
+
+---
+
+## Image
+```bash
+fivesec/fivesec-dns-api:latest
+```
+- Runs the container from the Docker image.
+- Must match the tag you built (`docker build -t fivesec-dns-api .`).
+
+---
+
+### Run locally
+
+Before running make sure that the postgres database is up and running. Example is inside the ./backend/compose.yaml
+
+```bash
+./gradlew bootRun
 ```
 
-## Integrate with your tools
+API will be available at:  
+`http://localhost:8080`
 
-- [ ] [Set up project integrations](https://gitlab.com/cloud-core2/fvsc-dns/-/settings/integrations)
+---
 
-## Collaborate with your team
+## API Overview
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+The REST API is fully documented via **OpenAPI**:
 
-## Test and Deploy
+See the [API Documentation](./openapi.json).
 
-Use the built-in continuous integration in GitLab.
+---
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Authentication
 
-***
+### API Key (current)
 
-# Editing this README
+Provide the key via `x-api-key` header:
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```http
+GET /api/v1/dns/records
+x-api-key: your-secret-key
+```
 
-## Suggestions for a good README
+### OAuth2 (planned)
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Future releases will support OAuth2/OIDC for enterprise-grade authentication.
 
-## Name
-Choose a self-explaining name for your project.
+---
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Example: Create a Record
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Request
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```http
+POST /api/v1/dns/records
+Content-Type: application/json
+x-api-key: your-secret-key
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+{
+  "type": "A",
+  "name": "app.home.lab",
+  "zone": "home.lab",
+  "ttl": 600,
+  "content": "192.168.0.150"
+}
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### Response
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```json
+{
+  "id": "0f5b34e1-29e2-4c17-8b2d-75c09b112fa2",
+  "zone": "home.lab",
+  "type": "A",
+  "name": "app.home.lab",
+  "content": "192.168.0.150",
+  "ttl": 600,
+  "status": "SYNCHRONIZED",
+  "createdAt": "2025-09-23T08:45:12Z"
+}
+```
+
+---
+
 
 ## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+
+- [ ] OAuth2 / OIDC Authentication
+- [ ] Extended record type support (SOA, CAA, DS, DNSSEC-related)
+- [ ] Helm chart for Kubernetes deployment
+- [ ] Metrics endpoint (Prometheus/Grafana)
+
+Contributions are welcome – open an issue or PR.
+
+---
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+We love contributions ❤️  
+See our [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+---
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+[MIT License](./LICENSE) – free for personal and commercial use.
+
+---
+
+## About Fivesec
+
+Fivesec builds open-source and enterprise-ready security, ai & infrastructure tools.  
+Visit our Homepage for more information [Fivesec](https://fivesec.de/de/fivesec-de/).

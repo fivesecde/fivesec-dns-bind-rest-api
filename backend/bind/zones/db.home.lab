@@ -1,0 +1,20 @@
+$ORIGIN .
+$TTL 60	; 1 minute
+home.lab		IN SOA	ns1.home.lab. admin.home.lab. (
+				2025091911 ; serial
+				120        ; refresh (2 minutes)
+				30         ; retry (30 seconds)
+				1209600    ; expire (2 weeks)
+				60         ; minimum (1 minute)
+				)
+			NS	ns1.home.lab.
+$ORIGIN home.lab.
+$TTL 600	; 10 minutes
+app			A	192.168.0.150
+150.0.168.192.in-addr.arpa PTR	host
+$TTL 60	; 1 minute
+ns1			A	192.168.0.172
+$TTL 600	; 10 minutes
+test			A	192.168.0.100
+			A	192.168.10.10
+test1			A	192.168.101.10

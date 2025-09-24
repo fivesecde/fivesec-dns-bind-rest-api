@@ -1,9 +1,20 @@
 package de.fivesec.cloud.core.dns
 
-import org.springframework.boot.fromApplication
-import org.springframework.boot.with
+import de.fivesec.cloud.core.dns.configuration.TestContainersBindConfiguration
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.test.context.ActiveProfiles
 
 
-fun main(args: Array<String>) {
-	fromApplication<DnsApplication>().with(TestcontainersConfiguration::class).run(*args)
+@SpringBootTest
+@ActiveProfiles("test")
+class TestDnsApplication {
+
+
+    @Test
+    fun contextLoads() {
+        assertTrue(TestContainersBindConfiguration.bindContainer.isRunning)
+    }
+
 }
